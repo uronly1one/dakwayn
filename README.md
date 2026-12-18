@@ -1,4 +1,4 @@
-# dakwayn v1.2
+# dakwayn v1.3
 
 PWA pembuat video motion Islami (9:16) yang dirender langsung di HP. Tanpa build, tanpa API key.
 
@@ -15,4 +15,4 @@ Ganti semua file dengan isi zip baru. Aplikasi mengecek `version.json` dan menam
 - Render berjalan real-time (video 40 detik = sekitar 40 detik render). Biarkan layar menyala dan aplikasi di depan sampai selesai.
 
 ## Struktur
-Semua file satu level (tanpa subfolder): `scenes.js` kamus kata kunci + adegan ibadah, `scenes2.js` adegan Kisah Nabi, `engine.js` linimasa + subtitle, `recorder.js` perekam video, `config.js` versi + kunci Supabase (Tahap 4).
+Semua file satu level (tanpa subfolder): `scenes.js` kamus kata kunci + adegan ibadah, `scenes2.js` adegan Kisah Nabi, `composer.js` perakit adegan (latar x waktu x tokoh) + pemilih otomatis, `engine.js` linimasa + subtitle, `recorder.js` perekam video, `config.js` versi + kunci Supabase (Tahap 4).

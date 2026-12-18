@@ -1,10 +1,10 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "date": "2026-12-18",
   "changes": [
-    "Pilihan ikon akun: Instagram, TikTok, tanpa ikon",
-    "Pilihan tema: Keagamaan & ibadah, Kisah Nabi & Rasul (Motivasi dan Pembelajaran segera)",
-    "12 adegan baru Kisah Nabi: penjara, sumur, gua, laut, kapal, gurun, gunung, Ka'bah, api, kota kuno, langit berbintang, ikan paus. Tokoh Nabi berupa siluet tanpa wajah dengan cahaya",
-    "Adegan dipilih otomatis dari naskah dengan kamus kata kunci luas dan kelanjutan latar cerita; pilihan manual jadi koreksi opsional"
+    "Perakit adegan ringan: 16 latar x 6 waktu x 6 tokoh + tambahan (kerumunan, kapal, kapal dibangun, banjir, cahaya wahyu, burung, kafilah) = ratusan tampilan dari satu kode kecil",
+    "Pemilih otomatis baru: membaca kata kunci, waktu, tokoh; mengikuti alur cerita (mis. Nuh: tanah kering, kerumunan, badai, banjir, laut)",
+    "Koreksi per kalimat sekarang Latar / Waktu / Tokoh",
+    "Perbaikan: kata 'manusia' tidak lagi salah dikira 'usia'"
   ]
 }

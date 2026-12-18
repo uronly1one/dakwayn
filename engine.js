@@ -1,6 +1,7 @@
 // dakwayn — mesin: naskah -> linimasa -> gambar per frame
 import { W, H, PAL, clamp, smooth, setLetterSpacing } from './draw.js';
-import { SCENES, autoScene } from './scenes.js';
+import { SCENES, classicScene } from './scenes.js';
+import { composeSpec, detectStory, drawComposed, sigOf, describe } from './composer.js';
 
 const FADE = 0.7;
 const KEYWORDS = /\b(Yusuf|Musa|Ibrahim|Nuh|Yunus|Isa|Daud|Sulaiman|Ayyub|Zakariya|Yakub|Ismail|Muhammad|Nabi|Rasulullah|Rasul|sujud|shalat|salat|sholat|dunia|ampun|Allah|Rabb|dahi|doa|ajal|kematian|taubat|akhirat|surga|neraka|iman|sabar|syukur|ikhlas|Al-Qur'an|Qur'an)\b/i;
@@ -68,20 +69,32 @@ export function buildTimeline(o) {
   let t = 0;
   const push = (it, dur) => { it.start = t; it.dur = dur; t += dur; items.push(it); };
   if (o.intro !== false && o.title) push({ kind: 'judul', scene: 'judul', title: o.title, author: o.author }, 4.6);
-  let prevScene = null, runLen = 0;
+  let prevKey = null, prevCls = null, prevSpec = null, runLen = 0;
+  const story = detectStory(o.script || '');
+  const lim = o.theme === 'nabi' ? 3 : 2;
   units.forEach((u, i) => {
     if (u.type === 'dalil') {
       const words = u.arabic.split(/\s+/).length;
       push({ kind: 'dalil', scene: 'dalil', arabic: u.arabic, source: u.source, unit: i }, clamp(3.8 + words * 0.5, 5, 11) / speed);
-      prevScene = 'dalil'; runLen = 1;
+      prevKey = 'dalil'; prevCls = null; runLen = 1;
       return;
     }
     const words = u.text.split(/\s+/).length;
-    const auto = autoScene(u.text, i, prevScene, o.theme || 'ibadah', runLen);
-    const scene = o.overrides?.[i] && SCENES[o.overrides[i]] ? o.overrides[i] : auto;
-    push({ kind: 'line', scene, auto, text: u.text, segs: toSegments(u.text, o.autoKey !== false), unit: i }, Math.max(2.4, 1.3 + words * 0.4) / speed);
-    runLen = scene === prevScene ? runLen + 1 : 1;
-    prevScene = scene;
+    const ov = o.overrides?.[i];
+    const ovo = ov && typeof ov === 'object' ? ov : {};
+    let cls = null, spec = null;
+    if (typeof ov === 'string' && SCENES[ov]) cls = ov;
+    else if (ovo.env && ovo.env.startsWith('k:') && SCENES[ovo.env.slice(2)]) cls = ovo.env.slice(2);
+    else {
+      if (!ovo.env) cls = classicScene(u.text, i, prevCls, prevCls ? runLen : 0);
+      if (!cls) {
+        spec = composeSpec(u.text, i, units.length, prevSpec, story, o.theme || 'ibadah', ovo, prevKey && prevKey.startsWith('c|') ? runLen : 0);
+        if (!spec.hit && prevCls && runLen < lim && !ovo.time && !ovo.fig) { cls = prevCls; spec = null; }
+      }
+    }
+    const key = cls || sigOf(spec);
+    push({ kind: 'line', scene: key, spec, desc: cls ? SCENES[cls].label : describe(spec), text: u.text, segs: toSegments(u.text, o.autoKey !== false), unit: i }, Math.max(2.4, 1.3 + words * 0.4) / speed);
+    runLen = key === prevKey ? runLen + 1 : 1; prevKey = key; prevCls = cls; if (spec) prevSpec = spec;
   });
   if (o.outro !== false && o.title) push({ kind: 'penutup', scene: 'penutup', title: o.title, author: o.author }, 5);
   // runs: item berurutan dengan adegan sama = satu adegan menerus
@@ -102,7 +115,7 @@ function findItem(tl, t) {
 }
 
 function drawScene(c, key, it, t) {
-  const sc = SCENES[key]; if (!sc) return;
+  const sc = it.spec ? { draw: (cc, ss) => drawComposed(cc, ss, it.spec) } : SCENES[key]; if (!sc) return;
   const st = Math.max(0, t - it.runStart);
   const s = { t: st, d: it.runDur, p: clamp(st / Math.max(1, it.runDur)) };
   const k = 1 + 0.05 * clamp(st / 14);

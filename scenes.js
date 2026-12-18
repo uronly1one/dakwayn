@@ -3,7 +3,7 @@ import {
   W, H, GROUND, PAL, mulberry32, clamp, lerp, smooth, easeOut, lin, vfill, glow, stars, dust,
   windowArch, lightBeam, room, rugSide, sujud, sitBack, standing, hand, setLetterSpacing,
 } from './draw.js';
-import { SCENES2, POOL_NABI_UMUM } from './scenes2.js';
+import { SCENES2 } from './scenes2.js';
 
 const SKY = {
   dusk: [[0, '#2a2f5c'], [0.55, '#9a6a6a'], [1, '#f0b070']],
@@ -405,49 +405,33 @@ Object.entries(SCENES).forEach(([k, v]) => { if (!v.group) v.group = ['judul', '
 export const GROUP_LABEL = { ibadah: 'Ibadah & renungan', nabi: 'Kisah Nabi & Rasul' };
 
 export const THEMES = {
-  ibadah: { label: 'Keagamaan & ibadah', desc: 'Sujud, masjid, adzan, doa', pool: SCENE_ORDER, ready: true },
-  nabi: { label: 'Kisah Nabi & Rasul', desc: 'Penjara, gua, laut, gurun, api', pool: POOL_NABI_UMUM, ready: true },
-  motivasi: { label: 'Motivasi & nasihat', desc: 'Segera', pool: SCENE_ORDER, ready: false },
-  ilmu: { label: 'Pembelajaran & ilmu', desc: 'Segera', pool: SCENE_ORDER, ready: false },
+  ibadah: { label: 'Keagamaan & ibadah', desc: 'Masjid, sujud, adzan, doa', ready: true },
+  nabi: { label: 'Kisah Nabi & Rasul', desc: 'Gurun, laut, gunung, kota kuno', ready: true },
+  motivasi: { label: 'Motivasi & nasihat', desc: 'Segera', ready: false },
+  ilmu: { label: 'Pembelajaran & ilmu', desc: 'Segera', ready: false },
 };
 
-// kamus kata kunci -> adegan (urutan = prioritas; yang spesifik di atas)
-const KEYMAP = [
-  // kisah Nabi
-  [/\bpenjara\b|\bbui\b|dipenjara|dibui|terkurung|\bsel\b|jeruji|fitnah|zulaikha|zulaykha/i, ['penjara']],
-  [/\bsumur\b|dilempar|dicampakkan|\bgubuk\b/i, ['sumur']],
-  [/\bgua\b|\bgoa\b|\bhira\b|\btsur\b|ashabul\s*kahfi|ashabul|bersembunyi|\bkahfi\b/i, ['gua']],
-  [/firaun|fir'?aun|laut\b|samudra|ombak|membelah|menyeberang|bani\s*israil|\bmusa\b|tongkat/i, ['laut']],
-  [/bahtera|\bkapal\b|\bnuh\b|banjir|topan|badai|\bperahu\b/i, ['kapal']],
-  [/\bapi\b|dibakar|membakar|namrud|nimrud/i, ['api']],
-  [/ka.?bah|\bhaji\b|tawaf|\bmekah\b|\bmakkah\b|baitullah|\bhajar\b|zamzam|\bismail\b/i, ['kabah']],
-  [/\bikan\b|\bpaus\b|\byunus\b|perut\s*ikan|dzun\s*nun/i, ['paus']],
-  [/gunung|\bbukit\b|\bsinai\b|\bthur\b|\buhud\b|wahyu|jibril|turun\s*wahyu/i, ['gunung']],
-  [/padang\s*pasir|gurun|\bunta\b|kafilah|\bhijrah\b|madinah|musafir/i, ['gurun']],
-  [/negeri|\bkaum\b|\braja\b|istana|\bluth\b|\bsodom\b|tsamud|\bsyuaib\b|madyan|\bmesir\b|\bkerajaan\b|menteri/i, ['kotaKuno']],
-  [/\bbintang\b|\bbulan\b|mencari\s*tuhan|langit/i, ['bukitBintang', 'sujudMalam']],
-  // ibadah & renungan
+// adegan klasik (ibadah & beberapa kisah khusus); sisanya dirakit oleh composer.js
+const CLASSIC = [
+  [/\bpenjara\b|\bbui\b|dipenjara|dibui|terkurung|\bsel\b|jeruji|zulaikha/i, ['penjara']],
+  [/\bsumur\b|dilempar|dicampakkan/i, ['sumur']],
+  [/\bapi\b|dibakar|membakar|namrud/i, ['api']],
+  [/ka.?bah|\bhaji\b|tawaf|baitullah|zamzam/i, ['kabah']],
+  [/\bikan\b|\bpaus\b|\byunus\b|dzun\s*nun/i, ['paus']],
   [/sujud|dahi|sajadah|tersungkur/i, ['sujud', 'sajadah']],
-  [/adzan|azan|masjid|panggilan/i, ['adzan']],
-  [/\bjam\b|detik|menit|jadwal|tergesa|terburu|menunda/i, ['jam']],
-  [/umur|usia|ajal|\bmati\b|kematian|sisa\s*hidup|habis/i, ['jamPasir', 'jalan']],
-  [/malam|tahajud|sepertiga|sunyi|\bsepi\b/i, ['sujudMalam', 'kotaMalam']],
+  [/adzan|azan|panggilan/i, ['adzan']],
+  [/\bjam\b|\bdetik|\bmenit|jadwal|tergesa|terburu|menunda/i, ['jam']],
+  [/\bumur|\busia\b|\bajal\b|\bmati\b|kematian|sisa\s*hidup/i, ['jamPasir', 'jalan']],
+  [/tahajud|sepertiga/i, ['sujudMalam']],
   [/shalat|salat|sholat/i, ['sajadah', 'adzan', 'sujud']],
-  [/\bdoa\b|berdoa|memohon|meminta|ampun|taubat|tobat/i, ['tangan', 'doa']],
-  [/hujan|air\s*mata|menangis|sedih|sendiri|lelah|ujian/i, ['hujan']],
-  [/dunia|\bkota\b|matahari|\bpagi\b|dhuha|rezeki|\bkerja\b|sibuk/i, ['kota']],
-  [/\bjalan\b|perjalanan|pulang|akhirat|menuju/i, ['jalan']],
+  [/ampun|taubat|tobat|menengadah|mengangkat tangan/i, ['tangan', 'doa']],
+  [/air\s*mata|menangis|sedih/i, ['hujan']],
+  [/akhirat|menuju\s*akhirat/i, ['jalan']],
 ];
-
-// runLen = berapa kalimat berturut-turut sudah memakai adegan prev
-export function autoScene(text, idx, prev, theme = 'ibadah', runLen = 0) {
-  const cands = []; const lim = theme === 'nabi' ? 3 : 2;
-  for (const [re, opts] of KEYMAP) if (re.test(text)) opts.forEach((_, k) => cands.push(opts[(idx + k) % opts.length]));
-  if (cands.length) {
-    if (prev && cands.includes(prev) && runLen < lim) return prev;
-    return cands.find((k) => k !== prev) || cands[0];
-  }
-  if (prev && prev !== 'dalil' && runLen < lim) return prev; // lanjutkan latar cerita
-  const pool = (THEMES[theme] || THEMES.ibadah).pool.filter((k) => k !== prev);
-  return pool[idx % pool.length];
+export function classicScene(text, idx, prev, runLen = 0) {
+  const c = [];
+  for (const [re, o] of CLASSIC) if (re.test(text)) o.forEach((_, k) => c.push(o[(idx + k) % o.length]));
+  if (!c.length) return null;
+  if (prev && c.includes(prev) && runLen < 2) return prev;
+  return c.find((k) => k !== prev) || c[0];
 }

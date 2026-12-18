@@ -1,8 +1,8 @@
 // dakwayn — service worker: cache-first agar jalan offline
-const V = 'dakwayn-v1.2';
+const V = 'dakwayn-v1.3';
 const ASSETS = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
-  'app.js', 'engine.js', 'scenes.js', 'scenes2.js', 'draw.js', 'recorder.js', 'config.js',
+  'app.js', 'engine.js', 'scenes.js', 'scenes2.js', 'composer.js', 'draw.js', 'recorder.js', 'config.js',
   'outfit-latin-400-normal.woff2', 'outfit-latin-600-normal.woff2',
   'cinzel-latin-600-normal.woff2', 'amiri-arabic-400-normal.woff2',
   'icon-192.png', 'icon-512.png',

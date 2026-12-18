@@ -17,9 +17,9 @@ export function nabi(c, x, y, s, t, o = {}) {
   noorFace(c, 0, -284, 28);
   c.restore();
 }
-function nabiSit(c, x, y, s, t, o = {}) {
+export function nabiSit(c, x, y, s, t, o = {}) {
   glow(c, x, y - 196 * s, 150 * s, o.rgb || '255,228,170', 0.5 + 0.08 * Math.sin(t * 1.7));
-  sitBack(c, x, y, s, t, 0, { color: o.color || '#0d0a10', rim: o.rim || 'rgba(255,225,170,0.55)' });
+  sitBack(c, x, y, s, t, o.hands || 0, { color: o.color || '#0d0a10', rim: o.rim || 'rgba(255,225,170,0.55)' });
   c.save(); c.translate(x, y); c.scale(s, s); noorFace(c, 0, -196, 30); c.restore();
 }
 
@@ -29,7 +29,7 @@ function wave(c, y0, amp, wl, phase, fill, bottom = H) {
   c.lineTo(W, bottom); c.closePath(); c.fill();
 }
 
-function camel(c, x, y, s, t, col) {
+export function camel(c, x, y, s, t, col) {
   c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round';
   c.beginPath(); c.ellipse(0, -70, 55, 26, 0, 0, 6.283); c.fill();
   c.beginPath(); c.arc(-6, -96, 17, 0, 6.283); c.fill();
@@ -46,7 +46,7 @@ function camel(c, x, y, s, t, col) {
 
 function mountainPath(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); }
 
-function palm(c, x, y, s, t, col) {
+export function palm(c, x, y, s, t, col) {
   c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round';
   c.lineWidth = 12; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, -90, 4, -180); c.stroke();
   for (let i = 0; i < 7; i++) {

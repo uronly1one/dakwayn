@@ -1,5 +1,11 @@
 # Changelog dakwayn
 
+## 1.3 — 18 Des 2026
+- Perakit adegan ringan (`composer.js`): 16 latar x 6 waktu x 6 tokoh + tambahan (kerumunan, kapal, kapal dibangun, banjir, cahaya wahyu, burung, kafilah). Ratusan tampilan dari satu kode kecil, jadi revisi berikutnya bisa menambah banyak tanpa memperbesar file.
+- Pemilih otomatis baru: membaca kata kunci, waktu, tokoh, dan mengikuti alur cerita (contoh Nuh: tanah kering, kerumunan, badai, banjir, laut).
+- Koreksi per kalimat: Latar / Waktu / Tokoh.
+- Perbaikan: kata "manusia" tidak lagi salah dikira "usia".
+
 ## 1.2 — 18 Des 2026
 - Ikon akun: ditambah TikTok (selain Instagram dan tanpa ikon).
 - Tema: Keagamaan & ibadah, dan Kisah Nabi & Rasul (Motivasi dan Pembelajaran menyusul).

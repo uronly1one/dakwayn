@@ -1,7 +1,8 @@
 // dakwayn — UI & alur aplikasi
 import { APP_VERSION } from './config.js';
 import { loadFonts, buildTimeline, renderFrame, parseScript } from './engine.js';
-import { SCENES, THEMES, GROUP_LABEL } from './scenes.js';
+import { SCENES, THEMES } from './scenes.js';
+import { ENV_LIST, ENV_LABEL, TIME_LIST, TIME_LABEL, FIG_LIST, FIG_LABEL } from './composer.js';
 import { recordVideo, pickMime } from './recorder.js';
 
 const $ = (id) => document.getElementById(id);
@@ -70,11 +71,31 @@ function renderThemes() {
   });
 }
 
+function mkSel(label, opts, cur, on) {
+  const w = document.createElement('label'); w.className = 'mini'; w.append(label);
+  const sel = document.createElement('select');
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Otomatis'; sel.append(o0);
+  opts.forEach((g) => {
+    const par = g.group ? Object.assign(document.createElement('optgroup'), { label: g.group }) : sel;
+    g.items.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; par.append(o); });
+    if (g.group) sel.append(par);
+  });
+  sel.value = cur || ''; sel.onchange = () => on(sel.value); w.append(sel); return w;
+}
+
+function setOv(i, key, val) {
+  const cur = typeof st.overrides[i] === 'object' ? { ...st.overrides[i] } : {};
+  if (val) cur[key] = val; else delete cur[key];
+  if (Object.keys(cur).length) st.overrides[i] = cur; else delete st.overrides[i];
+  save(); rebuild(); seekToUnit(i);
+}
+
 function renderSceneList() {
   const box = $('scenes'); box.innerHTML = '';
   const units = st.tl.units;
   if (!units.length) { box.innerHTML = '<div class="empty">Belum ada kalimat.</div>'; return; }
   const items = st.tl.items.filter((i) => i.unit !== undefined);
+  const classic = Object.entries(SCENES).filter(([, v]) => !['kartu'].includes(v.group)).map(([k, v]) => ['k:' + k, v.label]);
   units.forEach((u, i) => {
     const row = document.createElement('div'); row.className = 'srow' + (u.type === 'dalil' ? ' dalil' : '');
     const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
@@ -83,18 +104,15 @@ function renderSceneList() {
     row.append(n, tx);
     if (u.type !== 'dalil') {
       const it = items.find((x) => x.unit === i);
-      const sel = document.createElement('select');
-      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Otomatis: ' + (SCENES[it?.auto]?.label || ''); sel.append(o0);
-      Object.keys(GROUP_LABEL).forEach((g) => {
-        const og = document.createElement('optgroup'); og.label = GROUP_LABEL[g];
-        Object.entries(SCENES).filter(([, v]) => v.group === g).forEach(([k, v]) => {
-          const o = document.createElement('option'); o.value = k; o.textContent = v.label; og.append(o);
-        });
-        sel.append(og);
-      });
-      sel.value = st.overrides[i] || '';
-      sel.onchange = () => { if (sel.value) st.overrides[i] = sel.value; else delete st.overrides[i]; save(); rebuild(); seekToUnit(i); };
-      row.append(sel);
+      const d = document.createElement('div'); d.className = 'desc'; d.textContent = it?.desc || ''; row.append(d);
+      const ov = typeof st.overrides[i] === 'object' ? st.overrides[i] : (st.overrides[i] ? { env: 'k:' + st.overrides[i] } : {});
+      const ctl = document.createElement('div'); ctl.className = 'ctl';
+      ctl.append(
+        mkSel('Latar', [{ group: 'Latar rakitan', items: ENV_LIST.map((k) => [k, ENV_LABEL[k]]) }, { group: 'Adegan khusus', items: classic }], ov.env, (v) => setOv(i, 'env', v)),
+        mkSel('Waktu', [{ items: TIME_LIST.map((k) => [k, TIME_LABEL[k]]) }], ov.time, (v) => setOv(i, 'time', v)),
+        mkSel('Tokoh', [{ items: FIG_LIST.map((k) => [k, FIG_LABEL[k]]) }], ov.fig, (v) => setOv(i, 'fig', v)),
+      );
+      row.append(ctl);
     }
     box.append(row);
   });
