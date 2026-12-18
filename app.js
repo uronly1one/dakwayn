@@ -1,0 +1,180 @@
+// dakwayn — UI & alur aplikasi
+import { APP_VERSION } from './config.js';
+import { loadFonts, buildTimeline, renderFrame, parseScript } from './engine.js';
+import { SCENES } from './scenes.js';
+import { recordVideo, pickMime } from './recorder.js';
+
+const $ = (id) => document.getElementById(id);
+const KEY = 'dakwayn.project';
+const SAMPLE = `Kita sering menunda shalat dengan alasan sibuk.
+Padahal waktu terus berjalan, tanpa menunggu kita siap.
+arab: إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ | HR. Bukhari no. 1
+Sesungguhnya amal itu tergantung pada niatnya.
+Maka luruskan *niat*, lalu tegakkan *shalat* tepat waktu.
+Karena tak ada yang tahu kapan sujud terakhir kita.
+Mulailah hari ini, selagi masih diberi waktu.`;
+
+const st = { overrides: {}, tl: null, t: 1.2, playing: false, last: 0, busy: false, abort: null };
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } },
+  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} },
+};
+
+const cv = $('cv'), cx = cv.getContext('2d');
+const fields = ['title', 'author', 'handle', 'script', 'speed', 'res', 'icon'];
+
+function cfg() {
+  return {
+    title: $('title').value.trim(), author: $('author').value.trim(), handle: $('handle').value.trim(),
+    script: $('script').value, speed: parseFloat($('speed').value) || 1, icon: $('icon').value,
+    autoKey: $('autoKey').checked, cards: $('cards').checked, res: parseInt($('res').value, 10),
+  };
+}
+
+function save() { const c = cfg(); store.set({ ...c, overrides: st.overrides }); }
+
+function load() {
+  const d = store.get();
+  fields.forEach((f) => { if (d[f] !== undefined) $(f).value = d[f]; });
+  if (d.autoKey !== undefined) $('autoKey').checked = d.autoKey;
+  if (d.cards !== undefined) $('cards').checked = d.cards;
+  st.overrides = d.overrides || {};
+  if (!$('script').value && d.script === undefined) { $('script').value = SAMPLE; $('title').value = 'Waktu yang Tersisa'; }
+  $('speedOut').textContent = (parseFloat($('speed').value) || 1).toFixed(1) + 'x';
+}
+
+function rebuild() {
+  const c = cfg();
+  st.tl = buildTimeline({
+    script: c.script, title: c.title, author: c.author, speed: c.speed, autoKey: c.autoKey,
+    intro: c.cards, outro: c.cards, overrides: st.overrides,
+  });
+  $('dur').textContent = st.tl.items.length ? `Durasi video: ${fmt(st.tl.total)} (${st.tl.units.length} kalimat)` : 'Tulis naskah dulu untuk melihat pratinjau.';
+  renderSceneList();
+  drawPreview();
+  window.dakwayn = { tl: st.tl, draw: (t) => { const ctx = cx; ctx.setTransform(cv.width / 720, 0, 0, cv.width / 720, 0, 0); renderFrame(ctx, st.tl, t, mark()); } };
+}
+
+const mark = () => ({ handle: $('handle').value.trim(), icon: $('icon').value });
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function renderSceneList() {
+  const box = $('scenes'); box.innerHTML = '';
+  const units = st.tl.units;
+  if (!units.length) { box.innerHTML = '<div class="empty">Belum ada kalimat.</div>'; return; }
+  const items = st.tl.items.filter((i) => i.unit !== undefined);
+  units.forEach((u, i) => {
+    const row = document.createElement('div'); row.className = 'srow' + (u.type === 'dalil' ? ' dalil' : '');
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
+    const tx = document.createElement('div'); tx.className = 'tx';
+    tx.textContent = u.type === 'dalil' ? 'Dalil: ' + (u.source || 'tulisan Arab') : u.text.replace(/\*/g, '');
+    row.append(n, tx);
+    if (u.type !== 'dalil') {
+      const it = items.find((x) => x.unit === i);
+      const sel = document.createElement('select');
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Otomatis: ' + (SCENES[it?.auto]?.label || ''); sel.append(o0);
+      Object.entries(SCENES).filter(([k]) => !['judul', 'penutup', 'dalil'].includes(k)).forEach(([k, v]) => {
+        const o = document.createElement('option'); o.value = k; o.textContent = v.label; sel.append(o);
+      });
+      sel.value = st.overrides[i] || '';
+      sel.onchange = () => { if (sel.value) st.overrides[i] = sel.value; else delete st.overrides[i]; save(); rebuild(); seekToUnit(i); };
+      row.append(sel);
+    }
+    box.append(row);
+  });
+}
+
+function seekToUnit(i) {
+  const it = st.tl.items.find((x) => x.unit === i); if (!it) return;
+  st.t = it.start + Math.min(1.6, it.dur * 0.6); drawPreview(); syncSeek();
+}
+
+function drawPreview() {
+  const ctx = cx, k = cv.width / 720;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (!st.tl.items.length) { ctx.fillStyle = '#0d0a08'; ctx.fillRect(0, 0, 720, 1280); return; }
+  renderFrame(ctx, st.tl, st.t, mark());
+  $('time').textContent = fmt(st.t);
+}
+
+function syncSeek() { $('seek').value = st.tl.total ? Math.round((st.t / st.tl.total) * 1000) : 0; $('time').textContent = fmt(st.t); }
+
+function loop(now) {
+  if (!st.playing) return;
+  st.t += (now - st.last) / 1000; st.last = now;
+  if (st.t >= st.tl.total) { st.t = 1.2; setPlay(false); }
+  drawPreview(); syncSeek();
+  requestAnimationFrame(loop);
+}
+function setPlay(on) {
+  st.playing = on && st.tl.items.length > 0;
+  $('play').innerHTML = st.playing ? '&#10074;&#10074;' : '&#9654;';
+  if (st.playing) { st.last = performance.now(); requestAnimationFrame(loop); }
+}
+
+// ----- render -----
+async function doRender() {
+  if (st.busy) return;
+  if (!st.tl.items.length) { alert('Tulis naskah dulu.'); return; }
+  if (pickMime() === null) { alert('Browser ini tidak mendukung perekam video. Pakai Chrome terbaru.'); return; }
+  setPlay(false);
+  st.busy = true; st.abort = new AbortController();
+  $('render').hidden = true; $('cancel').hidden = false; $('prog').hidden = false; $('resultCard').hidden = true;
+  const c = cfg(), W = c.res, Hh = Math.round((c.res * 16) / 9);
+  try {
+    const out = await recordVideo({
+      tl: st.tl, width: W, height: Hh, fps: 30, signal: st.abort.signal,
+      renderAt: (ctx, t) => renderFrame(ctx, st.tl, t, mark()),
+      onProgress: (p, t) => { $('progBar').style.width = p * 100 + '%'; $('progTxt').textContent = `Merender ${Math.round(p * 100)}% · ${fmt(t)} / ${fmt(st.tl.total)} · jangan tutup aplikasi`; },
+    });
+    if (out) showResult(out, c);
+  } catch (e) { alert('Render gagal: ' + (e.message || e)); }
+  st.busy = false; $('render').hidden = false; $('cancel').hidden = true; $('prog').hidden = true; $('progBar').style.width = '0';
+  drawPreview();
+}
+
+function showResult(out, c) {
+  const url = URL.createObjectURL(out.blob);
+  const name = ((c.title || 'dakwayn').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dakwayn') + '.' + out.ext;
+  $('result').src = url;
+  const dl = $('dl'); dl.href = url; dl.download = name;
+  $('resInfo').textContent = `${name} · ${(out.blob.size / 1048576).toFixed(1)} MB · ${out.ext.toUpperCase()}`;
+  $('resultCard').hidden = false;
+  const file = new File([out.blob], name, { type: out.blob.type });
+  if (navigator.canShare?.({ files: [file] })) { $('share').hidden = false; $('share').onclick = () => navigator.share({ files: [file], title: c.title || 'dakwayn' }).catch(() => {}); }
+  $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ----- update & PWA -----
+async function checkUpdate() {
+  try {
+    const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
+    const v = await r.json();
+    if (v.version && v.version !== APP_VERSION) {
+      $('updVer').textContent = v.version; $('update').hidden = false;
+      $('updBtn').onclick = async () => {
+        try { (await caches.keys()).forEach((k) => caches.delete(k)); (await navigator.serviceWorker?.getRegistrations())?.forEach((r2) => r2.unregister()); } catch (_) {}
+        location.reload();
+      };
+    }
+  } catch (_) {}
+}
+
+async function init() {
+  $('verChip').textContent = 'v' + APP_VERSION;
+  load();
+  await loadFonts();
+  rebuild();
+  let tm; const later = () => { clearTimeout(tm); tm = setTimeout(() => { save(); rebuild(); }, 250); };
+  [...fields, 'autoKey', 'cards'].forEach((f) => $(f).addEventListener('input', later));
+  $('speed').addEventListener('input', () => { $('speedOut').textContent = parseFloat($('speed').value).toFixed(1) + 'x'; });
+  $('sample').onclick = () => { $('script').value = SAMPLE; if (!$('title').value) $('title').value = 'Waktu yang Tersisa'; st.overrides = {}; save(); rebuild(); };
+  $('clear').onclick = () => { $('script').value = ''; st.overrides = {}; save(); rebuild(); };
+  $('play').onclick = () => setPlay(!st.playing);
+  $('seek').oninput = () => { st.t = ($('seek').value / 1000) * st.tl.total; drawPreview(); };
+  $('render').onclick = doRender;
+  $('cancel').onclick = () => st.abort?.abort();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  checkUpdate();
+}
+init();

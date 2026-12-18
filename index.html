@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<title>dakwayn</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="update" class="update" hidden>
+  <span>Versi <b id="updVer"></b> tersedia.</span>
+  <button id="updBtn" type="button">Perbarui</button>
+</div>
+
+<header class="top">
+  <div class="brand"><img src="icon-192.png" alt="" width="34" height="34"><span>dakwayn</span></div>
+  <span class="chip" id="verChip">v1.1</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2><i>1</i> Naskah</h2>
+    <label>Judul video<input id="title" maxlength="60" placeholder="Contoh: Sujud Terakhir"></label>
+    <div class="row2">
+      <label>Pembuat / kartu penutup<input id="author" maxlength="40" placeholder="Nama studio"></label>
+      <label>Akun (tanda air)<input id="handle" maxlength="30" placeholder="@akunmu"></label>
+    </div>
+    <label>Naskah <small>satu kalimat per baris</small>
+      <textarea id="script" rows="11" spellcheck="false"></textarea>
+    </label>
+    <p class="hint">Kata emas: bungkus dengan *bintang*, contoh <code>*sujud*</code>. Dalil: <code>arab: teks Arab | HR. Muslim no. 482</code> di barisnya sendiri.</p>
+    <div class="btns"><button id="sample" type="button" class="ghost">Isi contoh naskah</button><button id="clear" type="button" class="ghost">Kosongkan</button></div>
+  </section>
+
+  <section class="card">
+    <h2><i>2</i> Model motion</h2>
+    <div class="models">
+      <button type="button" class="model on"><b>Senja Sujud</b><small>Vektor datar, cahaya jendela, subtitle emas</small></button>
+      <button type="button" class="model off" disabled><b>Segera</b><small>Model lain di tahap berikutnya</small></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><i>3</i> Adegan tiap kalimat</h2>
+    <p class="hint">Adegan dipilih otomatis dari kata kunci. Ganti kalau kurang pas.</p>
+    <div id="scenes" class="scenes"></div>
+  </section>
+
+  <section class="card">
+    <h2><i>4</i> Pengaturan</h2>
+    <label>Kecepatan teks <output id="speedOut">1.0x</output>
+      <input id="speed" type="range" min="0.7" max="1.5" step="0.05" value="1">
+    </label>
+    <div class="row2">
+      <label>Resolusi
+        <select id="res"><option value="540">540 x 960 (ringan)</option><option value="720" selected>720 x 1280 (HD)</option><option value="1080">1080 x 1920 (Full HD)</option></select>
+      </label>
+      <label>Ikon akun
+        <select id="icon"><option value="ig">Instagram</option><option value="none">Tanpa ikon</option></select>
+      </label>
+    </div>
+    <label class="chk"><input type="checkbox" id="autoKey" checked> Sorot kata kunci otomatis (emas)</label>
+    <label class="chk"><input type="checkbox" id="cards" checked> Kartu judul &amp; penutup</label>
+  </section>
+
+  <section class="card">
+    <h2><i>5</i> Pratinjau</h2>
+    <div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
+    <div class="player">
+      <button id="play" type="button" class="round" aria-label="Putar">&#9654;</button>
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <span id="time">0:00</span>
+    </div>
+    <p class="hint" id="dur"></p>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <h2><i>&#10003;</i> Hasil video</h2>
+    <video id="result" controls playsinline></video>
+    <div class="btns"><a id="dl" class="btn" download>Unduh video</a><button id="share" type="button" class="ghost" hidden>Bagikan</button></div>
+    <p class="hint" id="resInfo"></p>
+  </section>
+  <div class="spacer"></div>
+</main>
+
+<footer class="bar">
+  <div id="prog" class="prog" hidden><div id="progBar"></div><span id="progTxt"></span></div>
+  <button id="render" type="button" class="primary">Render video</button>
+  <button id="cancel" type="button" class="ghost" hidden>Batal</button>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Changelog dakwayn
+
+## 1.1 — 18 Des 2026
+- Struktur file diratakan: semua file di satu level, tanpa subfolder.
+
+## 1.0 — 18 Des 2026
+Tahap 1.
+- Mesin animasi kanvas 9:16 dengan model motion "Senja Sujud".
+- 15 adegan vektor (jendela, sujud, sujud malam, doa, tangan, jam, jam pasir, kota, kota malam, adzan, jalan, sajadah, hujan, dalil, judul, penutup).
+- Naskah per baris -> linimasa otomatis; adegan dipilih dari kata kunci, bisa diganti per kalimat.
+- Subtitle putih dengan kata kunci emas (`*kata*` atau otomatis), tanda air akun, kartu judul/penutup.
+- Dalil Arab: baris `arab: teks | sumber`.
+- Render ke MP4 (atau WebM bila MP4 tak didukung), unduh dan bagikan. Resolusi 540/720/1080.
+- PWA offline, cek versi baru lewat `version.json`.
+
+Belum ada: suara (Tahap 3-4), pustaka adegan tambahan (Tahap 2).
