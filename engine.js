@@ -3,7 +3,7 @@ import { W, H, PAL, clamp, smooth, setLetterSpacing } from './draw.js';
 import { SCENES, autoScene } from './scenes.js';
 
 const FADE = 0.7;
-const KEYWORDS = /\b(sujud|shalat|salat|sholat|dunia|ampun|Allah|Rabb|dahi|doa|ajal|kematian|taubat|akhirat|surga|neraka|iman|sabar|syukur|ikhlas|Rasulullah|Al-Qur'an|Qur'an)\b/i;
+const KEYWORDS = /\b(Yusuf|Musa|Ibrahim|Nuh|Yunus|Isa|Daud|Sulaiman|Ayyub|Zakariya|Yakub|Ismail|Muhammad|Nabi|Rasulullah|Rasul|sujud|shalat|salat|sholat|dunia|ampun|Allah|Rabb|dahi|doa|ajal|kematian|taubat|akhirat|surga|neraka|iman|sabar|syukur|ikhlas|Al-Qur'an|Qur'an)\b/i;
 
 export async function loadFonts() {
   const defs = [
@@ -68,18 +68,19 @@ export function buildTimeline(o) {
   let t = 0;
   const push = (it, dur) => { it.start = t; it.dur = dur; t += dur; items.push(it); };
   if (o.intro !== false && o.title) push({ kind: 'judul', scene: 'judul', title: o.title, author: o.author }, 4.6);
-  let prevScene = null;
+  let prevScene = null, runLen = 0;
   units.forEach((u, i) => {
     if (u.type === 'dalil') {
       const words = u.arabic.split(/\s+/).length;
       push({ kind: 'dalil', scene: 'dalil', arabic: u.arabic, source: u.source, unit: i }, clamp(3.8 + words * 0.5, 5, 11) / speed);
-      prevScene = 'dalil';
+      prevScene = 'dalil'; runLen = 1;
       return;
     }
     const words = u.text.split(/\s+/).length;
-    const auto = autoScene(u.text, i, prevScene);
+    const auto = autoScene(u.text, i, prevScene, o.theme || 'ibadah', runLen);
     const scene = o.overrides?.[i] && SCENES[o.overrides[i]] ? o.overrides[i] : auto;
     push({ kind: 'line', scene, auto, text: u.text, segs: toSegments(u.text, o.autoKey !== false), unit: i }, Math.max(2.4, 1.3 + words * 0.4) / speed);
+    runLen = scene === prevScene ? runLen + 1 : 1;
     prevScene = scene;
   });
   if (o.outro !== false && o.title) push({ kind: 'penutup', scene: 'penutup', title: o.title, author: o.author }, 5);
@@ -187,8 +188,13 @@ function drawMark(c, handle, icon) {
   const tw = c.measureText(txt).width;
   const iw = icon === 'none' ? 0 : 30;
   const x0 = (W - tw - iw) / 2, y = 1068;
-  c.fillStyle = 'rgba(243,234,216,0.72)'; c.strokeStyle = 'rgba(243,234,216,0.72)'; c.lineWidth = 2;
-  if (icon !== 'none') {
+  c.fillStyle = 'rgba(243,234,216,0.72)'; c.strokeStyle = 'rgba(243,234,216,0.72)'; c.lineWidth = 2; c.lineCap = 'round';
+  if (icon === 'tiktok') {
+    c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(x0 + 14, y - 11); c.lineTo(x0 + 14, y + 4); c.stroke();
+    c.beginPath(); c.arc(x0 + 9, y + 5, 5, 0, 6.283); c.stroke();
+    c.beginPath(); c.moveTo(x0 + 14, y - 11); c.quadraticCurveTo(x0 + 15, y - 4, x0 + 21, y - 4); c.stroke();
+  } else if (icon !== 'none') {
     c.beginPath(); c.roundRect(x0, y - 11, 22, 22, 6); c.stroke();
     c.beginPath(); c.arc(x0 + 11, y, 5, 0, 6.283); c.stroke();
     c.beginPath(); c.arc(x0 + 17, y - 6, 1.4, 0, 6.283); c.fill();

@@ -18,7 +18,7 @@
 
 <header class="top">
   <div class="brand"><img src="icon-192.png" alt="" width="34" height="34"><span>dakwayn</span></div>
-  <span class="chip" id="verChip">v1.1</span>
+  <span class="chip" id="verChip">v1.2</span>
 </header>
 
 <main>
@@ -37,17 +37,19 @@
   </section>
 
   <section class="card">
-    <h2><i>2</i> Model motion</h2>
-    <div class="models">
-      <button type="button" class="model on"><b>Senja Sujud</b><small>Vektor datar, cahaya jendela, subtitle emas</small></button>
-      <button type="button" class="model off" disabled><b>Segera</b><small>Model lain di tahap berikutnya</small></button>
-    </div>
+    <h2><i>2</i> Tema &amp; model motion</h2>
+    <p class="hint">Tema menentukan latar cerita yang dipilih otomatis dari naskahmu.</p>
+    <div class="models" id="themes"></div>
+    <p class="hint" style="margin-top:14px">Model motion: <b>Senja Sujud</b> (vektor datar, cahaya, subtitle emas). Model lain menyusul.</p>
   </section>
 
   <section class="card">
-    <h2><i>3</i> Adegan tiap kalimat</h2>
-    <p class="hint">Adegan dipilih otomatis dari kata kunci. Ganti kalau kurang pas.</p>
-    <div id="scenes" class="scenes"></div>
+    <h2><i>3</i> Adegan otomatis</h2>
+    <p class="hint">Adegan dipilih otomatis dari isi naskah. Tidak perlu memilih satu per satu.</p>
+    <details>
+      <summary>Koreksi adegan (opsional)</summary>
+      <div id="scenes" class="scenes"></div>
+    </details>
   </section>
 
   <section class="card">
@@ -60,7 +62,7 @@
         <select id="res"><option value="540">540 x 960 (ringan)</option><option value="720" selected>720 x 1280 (HD)</option><option value="1080">1080 x 1920 (Full HD)</option></select>
       </label>
       <label>Ikon akun
-        <select id="icon"><option value="ig">Instagram</option><option value="none">Tanpa ikon</option></select>
+        <select id="icon"><option value="ig">Instagram</option><option value="tiktok">TikTok</option><option value="none">Tanpa ikon</option></select>
       </label>
     </div>
     <label class="chk"><input type="checkbox" id="autoKey" checked> Sorot kata kunci otomatis (emas)</label>

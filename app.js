@@ -1,7 +1,7 @@
 // dakwayn — UI & alur aplikasi
 import { APP_VERSION } from './config.js';
 import { loadFonts, buildTimeline, renderFrame, parseScript } from './engine.js';
-import { SCENES } from './scenes.js';
+import { SCENES, THEMES, GROUP_LABEL } from './scenes.js';
 import { recordVideo, pickMime } from './recorder.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +14,7 @@ Maka luruskan *niat*, lalu tegakkan *shalat* tepat waktu.
 Karena tak ada yang tahu kapan sujud terakhir kita.
 Mulailah hari ini, selagi masih diberi waktu.`;
 
-const st = { overrides: {}, tl: null, t: 1.2, playing: false, last: 0, busy: false, abort: null };
+const st = { theme: 'ibadah', overrides: {}, tl: null, t: 1.2, playing: false, last: 0, busy: false, abort: null };
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} },
@@ -22,6 +22,7 @@ const store = {
 
 const cv = $('cv'), cx = cv.getContext('2d');
 const fields = ['title', 'author', 'handle', 'script', 'speed', 'res', 'icon'];
+const THEME_KEY = 'theme';
 
 function cfg() {
   return {
@@ -31,7 +32,7 @@ function cfg() {
   };
 }
 
-function save() { const c = cfg(); store.set({ ...c, overrides: st.overrides }); }
+function save() { const c = cfg(); store.set({ ...c, overrides: st.overrides, theme: st.theme }); }
 
 function load() {
   const d = store.get();
@@ -39,6 +40,7 @@ function load() {
   if (d.autoKey !== undefined) $('autoKey').checked = d.autoKey;
   if (d.cards !== undefined) $('cards').checked = d.cards;
   st.overrides = d.overrides || {};
+  if (d.theme && THEMES[d.theme]?.ready) st.theme = d.theme;
   if (!$('script').value && d.script === undefined) { $('script').value = SAMPLE; $('title').value = 'Waktu yang Tersisa'; }
   $('speedOut').textContent = (parseFloat($('speed').value) || 1).toFixed(1) + 'x';
 }
@@ -47,7 +49,7 @@ function rebuild() {
   const c = cfg();
   st.tl = buildTimeline({
     script: c.script, title: c.title, author: c.author, speed: c.speed, autoKey: c.autoKey,
-    intro: c.cards, outro: c.cards, overrides: st.overrides,
+    intro: c.cards, outro: c.cards, overrides: st.overrides, theme: st.theme,
   });
   $('dur').textContent = st.tl.items.length ? `Durasi video: ${fmt(st.tl.total)} (${st.tl.units.length} kalimat)` : 'Tulis naskah dulu untuk melihat pratinjau.';
   renderSceneList();
@@ -57,6 +59,16 @@ function rebuild() {
 
 const mark = () => ({ handle: $('handle').value.trim(), icon: $('icon').value });
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function renderThemes() {
+  const box = $('themes'); box.innerHTML = '';
+  Object.entries(THEMES).forEach(([k, t]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'model ' + (t.ready ? (k === st.theme ? 'on' : '') : 'off');
+    b.disabled = !t.ready; b.innerHTML = `<b>${t.label}</b><small>${t.desc}</small>`;
+    b.onclick = () => { st.theme = k; save(); renderThemes(); rebuild(); };
+    box.append(b);
+  });
+}
 
 function renderSceneList() {
   const box = $('scenes'); box.innerHTML = '';
@@ -73,8 +85,12 @@ function renderSceneList() {
       const it = items.find((x) => x.unit === i);
       const sel = document.createElement('select');
       const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Otomatis: ' + (SCENES[it?.auto]?.label || ''); sel.append(o0);
-      Object.entries(SCENES).filter(([k]) => !['judul', 'penutup', 'dalil'].includes(k)).forEach(([k, v]) => {
-        const o = document.createElement('option'); o.value = k; o.textContent = v.label; sel.append(o);
+      Object.keys(GROUP_LABEL).forEach((g) => {
+        const og = document.createElement('optgroup'); og.label = GROUP_LABEL[g];
+        Object.entries(SCENES).filter(([, v]) => v.group === g).forEach(([k, v]) => {
+          const o = document.createElement('option'); o.value = k; o.textContent = v.label; og.append(o);
+        });
+        sel.append(og);
       });
       sel.value = st.overrides[i] || '';
       sel.onchange = () => { if (sel.value) st.overrides[i] = sel.value; else delete st.overrides[i]; save(); rebuild(); seekToUnit(i); };
@@ -163,6 +179,7 @@ async function checkUpdate() {
 async function init() {
   $('verChip').textContent = 'v' + APP_VERSION;
   load();
+  renderThemes();
   await loadFonts();
   rebuild();
   let tm; const later = () => { clearTimeout(tm); tm = setTimeout(() => { save(); rebuild(); }, 250); };

@@ -1,8 +1,10 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "date": "2026-12-18",
   "changes": [
-    "Semua file ditaruh satu level (tanpa subfolder) agar mudah diunggah dari HP",
-    "Isi fitur sama seperti 1.0"
+    "Pilihan ikon akun: Instagram, TikTok, tanpa ikon",
+    "Pilihan tema: Keagamaan & ibadah, Kisah Nabi & Rasul (Motivasi dan Pembelajaran segera)",
+    "12 adegan baru Kisah Nabi: penjara, sumur, gua, laut, kapal, gurun, gunung, Ka'bah, api, kota kuno, langit berbintang, ikan paus. Tokoh Nabi berupa siluet tanpa wajah dengan cahaya",
+    "Adegan dipilih otomatis dari naskah dengan kamus kata kunci luas dan kelanjutan latar cerita; pilihan manual jadi koreksi opsional"
   ]
 }

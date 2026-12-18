@@ -1,5 +1,11 @@
 # Changelog dakwayn
 
+## 1.2 — 18 Des 2026
+- Ikon akun: ditambah TikTok (selain Instagram dan tanpa ikon).
+- Tema: Keagamaan & ibadah, dan Kisah Nabi & Rasul (Motivasi dan Pembelajaran menyusul).
+- 12 adegan baru Kisah Nabi (penjara, sumur, gua, laut, kapal, gurun, gunung, Ka'bah, api, kota kuno, langit berbintang, ikan paus). Tokoh Nabi: siluet tanpa wajah dengan cahaya.
+- Adegan otomatis dari naskah: kamus kata kunci diperluas, latar cerita berlanjut ke kalimat berikutnya. Pilihan per kalimat jadi koreksi opsional.
+
 ## 1.1 — 18 Des 2026
 - Struktur file diratakan: semua file di satu level, tanpa subfolder.
 

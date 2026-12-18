@@ -63,3 +63,8 @@ video{width:100%;max-width:300px;display:block;margin:0 auto 12px;border-radius:
 .update{position:sticky;top:0;z-index:9;display:flex;gap:12px;align-items:center;justify-content:center;padding:8px;background:var(--gold);color:#2a1d10;font-size:14px}
 .update button{padding:4px 12px;background:#2a1d10;color:var(--gold);border:0}
 .warn{color:var(--danger)}
+
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--gold);font-weight:600;padding:8px 0}
+details .scenes{margin-top:8px}
+#themes{grid-template-columns:1fr 1fr}
