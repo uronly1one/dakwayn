@@ -407,8 +407,8 @@ export const GROUP_LABEL = { ibadah: 'Ibadah & renungan', nabi: 'Kisah Nabi & Ra
 export const THEMES = {
   ibadah: { label: 'Keagamaan & ibadah', desc: 'Masjid, sujud, adzan, doa', ready: true },
   nabi: { label: 'Kisah Nabi & Rasul', desc: 'Gurun, laut, gunung, kota kuno', ready: true },
-  motivasi: { label: 'Motivasi & nasihat', desc: 'Segera', ready: false },
-  ilmu: { label: 'Pembelajaran & ilmu', desc: 'Segera', ready: false },
+  motivasi: { label: 'Motivasi & nasihat', desc: 'Gunung, kota, sawah, pantai', ready: true },
+  ilmu: { label: 'Pembelajaran & ilmu', desc: 'Perpustakaan, pesantren, taman', ready: true },
 };
 
 // adegan klasik (ibadah & beberapa kisah khusus); sisanya dirakit oleh composer.js

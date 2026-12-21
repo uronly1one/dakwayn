@@ -1,5 +1,14 @@
 # Changelog dakwayn
 
+## 1.4 — 21 Des 2026
+- Latar 16 jadi 24: perkemahan, taman surga, pemakaman, pesantren, perpustakaan, kota modern, sawah, pantai.
+- Waktu baru: Mendung, Dhuha.
+- Tokoh baru: berjalan, membaca, guru & murid, berjamaah.
+- Tambahan baru: bunga berguguran, kunang-kunang, kabut, lentera, kitab bercahaya, sinar harapan.
+- Tema Motivasi & nasihat dan Pembelajaran & ilmu aktif (sebelumnya "Segera").
+- Kata kunci pemilih otomatis diperluas.
+- Belum ada suara (tahap berikutnya).
+
 ## 1.3 — 18 Des 2026
 - Perakit adegan ringan (`composer.js`): 16 latar x 6 waktu x 6 tokoh + tambahan (kerumunan, kapal, kapal dibangun, banjir, cahaya wahyu, burung, kafilah). Ratusan tampilan dari satu kode kecil, jadi revisi berikutnya bisa menambah banyak tanpa memperbesar file.
 - Pemilih otomatis baru: membaca kata kunci, waktu, tokoh, dan mengikuti alur cerita (contoh Nuh: tanah kering, kerumunan, badai, banjir, laut).

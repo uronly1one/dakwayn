@@ -1,4 +1,4 @@
-# dakwayn v1.3
+# dakwayn v1.4
 
 PWA pembuat video motion Islami (9:16) yang dirender langsung di HP. Tanpa build, tanpa API key.
 
