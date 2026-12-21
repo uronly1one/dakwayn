@@ -1,12 +1,11 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "date": "2026-12-21",
   "changes": [
-    "Latar baru (24 total): perkemahan, taman surga, pemakaman, pesantren, perpustakaan, kota modern, sawah, pantai",
-    "Waktu baru: Mendung dan Dhuha",
-    "Tokoh baru: berjalan, membaca (kitab bercahaya), guru dan murid, berjamaah",
-    "Tambahan baru: bunga berguguran, kunang-kunang, kabut, lentera, kitab bercahaya, sinar harapan",
-    "Tema Motivasi & nasihat dan Pembelajaran & ilmu sekarang aktif",
-    "Kata kunci pemilih otomatis diperluas"
+    "Musik latar dari kode, 3 kategori: Dakwah, Motivasi, Renungan (bisa diganti musik unggahan sendiri)",
+    "Efek suara & suasana otomatis per adegan: hujan, petir, angin, ombak, burung, jangkrik, api unggun, detak jam, tetesan, keramaian, lonceng dalil, dentuman judul",
+    "Narasi suara wanita / pria lewat server Supabase (lihat SETUP-SUARA.md) atau unggah rekaman sendiri",
+    "Durasi tiap kalimat menyesuaikan panjang narasi; musik otomatis mengecil saat narasi bicara",
+    "Video hasil render sekarang berisi suara"
   ]
 }

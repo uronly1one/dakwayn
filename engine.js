@@ -75,7 +75,7 @@ export function buildTimeline(o) {
   units.forEach((u, i) => {
     if (u.type === 'dalil') {
       const words = u.arabic.split(/\s+/).length;
-      push({ kind: 'dalil', scene: 'dalil', arabic: u.arabic, source: u.source, unit: i }, clamp(3.8 + words * 0.5, 5, 11) / speed);
+      push({ kind: 'dalil', scene: 'dalil', arabic: u.arabic, source: u.source, unit: i }, o.durs?.[i] ?? clamp(3.8 + words * 0.5, 5, 11) / speed);
       prevKey = 'dalil'; prevCls = null; runLen = 1;
       return;
     }
@@ -93,7 +93,7 @@ export function buildTimeline(o) {
       }
     }
     const key = cls || sigOf(spec);
-    push({ kind: 'line', scene: key, spec, desc: cls ? SCENES[cls].label : describe(spec), text: u.text, segs: toSegments(u.text, o.autoKey !== false), unit: i }, Math.max(2.4, 1.3 + words * 0.4) / speed);
+    push({ kind: 'line', scene: key, spec, desc: cls ? SCENES[cls].label : describe(spec), text: u.text, segs: toSegments(u.text, o.autoKey !== false), unit: i }, o.durs?.[i] ?? Math.max(2.4, 1.3 + words * 0.4) / speed);
     runLen = key === prevKey ? runLen + 1 : 1; prevKey = key; prevCls = cls; if (spec) prevSpec = spec;
   });
   if (o.outro !== false && o.title) push({ kind: 'penutup', scene: 'penutup', title: o.title, author: o.author }, 5);

@@ -18,7 +18,7 @@
 
 <header class="top">
   <div class="brand"><img src="icon-192.png" alt="" width="34" height="34"><span>dakwayn</span></div>
-  <span class="chip" id="verChip">v1.4</span>
+  <span class="chip" id="verChip">v1.5</span>
 </header>
 
 <main>
@@ -70,7 +70,26 @@
   </section>
 
   <section class="card">
-    <h2><i>5</i> Pratinjau</h2>
+    <h2><i>5</i> Suara</h2>
+    <label>Kategori <small>menentukan gaya musik &amp; efek</small>
+      <select id="mood"><option value="dakwah">Dakwah (nuansa Timur Tengah)</option><option value="motivasi">Motivasi (berirama, bersemangat)</option><option value="renungan">Renungan (pelan, lonceng)</option></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="musicOn" checked> Musik latar</label>
+    <label>Volume musik <output id="musVolOut">45%</output>
+      <input id="musVol" type="range" min="5" max="100" value="45">
+    </label>
+    <label class="chk"><input type="checkbox" id="sfxOn" checked> Efek suara &amp; suasana (hujan, angin, ombak, petir, lonceng)</label>
+    <label>Narasi
+      <select id="voice"><option value="none">Tanpa narasi</option><option value="f">Suara wanita</option><option value="m">Suara pria</option><option value="up">Unggah rekaman sendiri</option></select>
+    </label>
+    <label id="narrBox" hidden>Rekaman narasi <small>satu file, dibaca sesuai urutan naskah</small><input id="narrFile" type="file" accept="audio/*"></label>
+    <label>Musik sendiri <small>opsional, menggantikan musik bawaan</small><input id="musicFile" type="file" accept="audio/*"></label>
+    <p class="hint" id="voiceHint"></p>
+    <div class="btns"><button id="testAudio" type="button" class="ghost">Dengarkan musik &amp; efek</button></div>
+  </section>
+
+  <section class="card">
+    <h2><i>6</i> Pratinjau</h2>
     <div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
     <div class="player">
       <button id="play" type="button" class="round" aria-label="Putar">&#9654;</button>

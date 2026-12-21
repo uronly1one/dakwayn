@@ -1,5 +1,14 @@
 # Changelog dakwayn
 
+## 1.5 — 21 Des 2026
+- Suara masuk video. Kartu baru "Suara" di aplikasi.
+- Musik latar sintesis dari kode: Dakwah (tangga nada Timur Tengah), Motivasi (berirama), Renungan (pelan, lonceng). Bisa diganti musik unggahan sendiri.
+- Efek suara & suasana otomatis mengikuti adegan: hujan, petir, angin, ombak, burung, jangkrik, api unggun, jam, tetesan, keramaian, lonceng pada dalil, dentuman pada judul. Gaya efek transisi mengikuti kategori.
+- Narasi suara wanita / pria lewat Supabase Edge Function `tts` (panduan: SETUP-SUARA.md), atau unggah rekaman sendiri. Dalil dibaca dengan suara Arab.
+- Durasi kalimat menyesuaikan narasi; musik dan efek mengecil otomatis saat narasi bicara.
+- Tombol "Dengarkan musik & efek" untuk mencoba suara tanpa render.
+- File baru: audio.js, tts.js, tts-edge-function.ts, SETUP-SUARA.md.
+
 ## 1.4 — 21 Des 2026
 - Latar 16 jadi 24: perkemahan, taman surga, pemakaman, pesantren, perpustakaan, kota modern, sawah, pantai.
 - Waktu baru: Mendung, Dhuha.
